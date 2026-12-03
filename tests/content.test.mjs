@@ -34,11 +34,7 @@ test("speaking entries remain distinct and have locations", () => {
   assert.ok(talks.every(([name, location]) => name.trim() && location.trim()));
 });
 
-import {
-  makeLayout,
-  exchangeNeighbours,
-  slots,
-} from "../src/components/scatter-layout.ts";
+import { makeLayout, slots } from "../src/components/scatter-layout.ts";
 test("randomized scenes retain every unique slot and finite depth", () => {
   for (const value of [0, 0.25, 0.5, 0.99]) {
     const layout = makeLayout(() => value);
@@ -52,22 +48,15 @@ test("randomized scenes retain every unique slot and finite depth", () => {
     );
   }
 });
-test("position exchanges preserve all cards and their depth without mutating the layout", () => {
-  const layout = makeLayout(() => 0.4),
-    before = structuredClone(layout);
-  const exchanged = exchangeNeighbours(layout, () => 0.5);
-  assert.deepEqual(layout, before);
+test("refreshes vary drift phases without changing the reference layout", () => {
+  const a = makeLayout(() => 0.1),
+    b = makeLayout(() => 0.9);
   assert.deepEqual(
-    exchanged.map((p) => `${p.x},${p.y}`).sort(),
-    layout.map((p) => `${p.x},${p.y}`).sort(),
+    a.map((p) => [p.x, p.y, p.width]),
+    b.map((p) => [p.x, p.y, p.width]),
   );
-  assert.deepEqual(
-    exchanged.map((p) => p.z),
-    layout.map((p) => p.z),
-  );
-  assert.equal(
-    exchanged.filter((p, i) => p.x !== layout[i].x || p.y !== layout[i].y)
-      .length,
-    2,
+  assert.notDeepEqual(
+    a.map((p) => p.phase),
+    b.map((p) => p.phase),
   );
 });

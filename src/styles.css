@@ -1,18 +1,18 @@
 :root {
   font-family: Arial, Helvetica, sans-serif;
-  color: #23231f;
-  background: #f0efeb;
+  color: #20201e;
+  background: #efeeea;
   font-synthesis: none;
   font-weight: 400;
   font-size: 16px;
-  --paper: #f0efeb;
-  --ink: #23231f;
-  --muted: #77766e;
+  --paper: #efeeea;
+  --ink: #20201e;
+  --muted: #5e5d59;
   --line: #d8d7d0;
-  --blank: #e3e2dc;
-  --art: #d44b3e;
-  --biology: #4354cd;
-  --cognition: #eac740;
+  --blank: #e4e2dc;
+  --art: #e5432e;
+  --biology: #2e55e6;
+  --cognition: #f0bd1d;
 }
 * {
   box-sizing: border-box;
@@ -942,7 +942,7 @@ h1 {
     padding: 25px 24px 42px;
     flex-direction: column;
     gap: 12px;
-    box-shadow: 0 20px 30px #23231f0a;
+    box-shadow: 0 20px 30px #20201e0a;
   }
   .nav > a {
     font-size: 2.7rem;

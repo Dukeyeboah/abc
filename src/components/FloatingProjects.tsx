@@ -11,7 +11,7 @@ import type { CSSProperties, ErrorInfo, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { projects, talks } from "../content";
 import type { Category, Filter } from "../content";
-import { makeLayout, exchangeNeighbours } from "./scatter-layout";
+import { makeLayout } from "./scatter-layout";
 import { useMediaQuery } from "./motion";
 
 const SpatialScene = lazy(() => import("./SpatialScene"));
@@ -19,7 +19,6 @@ export interface FloatingItem {
   id: string;
   title: string;
   category: Category;
-  summary: string;
   href: string;
   image?: string;
   imageAlt?: string;
@@ -30,7 +29,6 @@ export const floatingItems: FloatingItem[] = [
     id: project.slug,
     title: project.title,
     category: project.category,
-    summary: project.description || project.format,
     href: `/work/${project.slug}`,
     image: project.image,
     imageAlt: project.imageAlt,
@@ -44,8 +42,6 @@ export const floatingItems: FloatingItem[] = [
     id: "speaking",
     title: `${talks.length} talks`,
     category: "cognition",
-    summary:
-      "Lectures on technology, identity, neuroscience and systems of belief.",
     href: "/speaking",
     action: "Speaking",
   },
@@ -156,7 +152,6 @@ export function FloatingCard({
         aria-hidden={!selected}
         inert={!selected}
       >
-        <p>{item.summary}</p>
         <a
           href={item.href}
           tabIndex={selected && !dimmed ? 0 : -1}
@@ -174,7 +169,7 @@ export function FloatingCard({
         >
           {item.category}
           <span aria-hidden="true"> · </span>
-          {item.action}
+          {item.action} <span aria-hidden="true">→</span>
         </a>
       </div>
     </div>
@@ -203,7 +198,7 @@ export default function FloatingProjects({
   });
   const [paused, setPaused] = useState(false);
   const [active, setActive] = useState<string | null>(null);
-  const [layout, setLayout] = useState(makeLayout);
+  const [layout] = useState(makeLayout);
   const [visible, setVisible] = useState(true);
   const [pageVisible, setPageVisible] = useState(!document.hidden);
   const stage = useRef<HTMLDivElement>(null);
@@ -239,14 +234,6 @@ export default function FloatingProjects({
     };
   }, []);
   const running = ready && !paused && !reduced && visible && pageVisible;
-  useEffect(() => {
-    if (!running || !desktop || active || filter !== "all") return;
-    const id = window.setInterval(
-      () => setLayout((current) => exchangeNeighbours(current)),
-      24000,
-    );
-    return () => window.clearInterval(id);
-  }, [running, desktop, active, filter]);
   const propsFor = (item: FloatingItem): CardProps => ({
     item,
     selected: active === item.id,
@@ -317,8 +304,8 @@ export default function FloatingProjects({
       </div>
       <div className="floating-caption">
         <p>
-          Every dot is a project. Filter by colour.{" "}
-          {desktop ? "Hover to explore." : "Tap a card to explore."}
+          Every cell is a project. Filter with the key or a colour tag. All
+          projects shows everything.
         </p>
         {!reduced && (
           <button

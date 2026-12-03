@@ -39,7 +39,7 @@ Import `Dukeyeboah/abc`, select the Vite framework, use `npm run build`, and out
 - `src/components/motion.tsx`: opening sequence, animated name, and scroll reveals.
 - `src/components/FloatingProjects.tsx`: card content, filters, keyboard/touch interaction, pause control, and accessible fallback.
 - `src/components/SpatialScene.tsx`: lazy-loaded React Three Fiber scene. World positions project onto HTML cards so text stays crisp and links remain accessible.
-- `src/components/scatter-layout.ts`: randomized spatial slots and occasional neighbour exchanges; reading order stays stable.
+- `src/components/scatter-layout.ts`: stable Figma positions and varied drift phases; reading order stays stable.
 - `src/motion.css`: timing, spacing, hover styles, and responsive/reduced-motion rules.
 
-Desktop cards drift in three dimensions; hovering or focusing one enlarges it and pauses its motion. A Pause motion control stops the scene. Mobile uses a two-column layout with tap-to-expand cards; reduced-motion and unavailable WebGL use the DOM layout. The opening sequence can be skipped and does not run for reduced-motion visitors. Motion pauses when the scene is offscreen or the tab is hidden.
+Desktop cards stay upright and drift gently in three dimensions; hovering or focusing one enlarges it and pauses its motion. A Pause motion control stops the scene. Mobile uses a two-column layout with tap-to-expand cards; reduced-motion and unavailable WebGL use the DOM layout. The opening sequence can be skipped and does not run for reduced-motion visitors. Motion pauses when the scene is offscreen or the tab is hidden.

@@ -14,7 +14,24 @@ export function useMediaQuery(query: string) {
   return matches;
 }
 
-export function AbacusName({ play = true }: { play?: boolean }) {
+export function AbacusName({
+  play = true,
+  words = false,
+}: {
+  play?: boolean;
+  words?: boolean;
+}) {
+  if (words)
+    return (
+      <span
+        className={`hero-name-words ${play ? "is-playing" : ""}`}
+        aria-label="ash baccus-clark"
+      >
+        <span aria-hidden="true">ash</span>{" "}
+        <span aria-hidden="true">baccus-</span>
+        <span aria-hidden="true">clark</span>
+      </span>
+    );
   return (
     <span
       className={`abacus-name ${play ? "is-playing" : ""}`}

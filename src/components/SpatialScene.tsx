@@ -16,7 +16,6 @@ type SceneProps = {
 };
 const CAMERA_DISTANCE = 12;
 const DISTANCE_FACTOR = 4;
-const CARD_WIDTH = 260;
 
 function SpatialCard({
   anchor,
@@ -50,32 +49,26 @@ function SpatialCard({
     const driftY = Math.cos(t * 0.31 + phase) * 0.075;
     let x = (anchor.x - 0.5) * viewport.width + driftX;
     let y = (0.5 - anchor.y) * viewport.height + driftY;
-    let z = anchor.z + Math.sin(t * 0.19 + phase) * 0.34;
+    let z = anchor.z + Math.sin(t * 0.19 + phase) * 0.12;
     if (hasActive && !active && activeAnchor) {
       const dx = anchor.x - activeAnchor.x,
         dy = anchor.y - activeAnchor.y;
       const distance = Math.max(0.12, Math.hypot(dx, dy));
-      const push = Math.max(0, 0.55 - distance) * 0.75;
+      const push = Math.max(0, 0.55 - distance) * 0.18;
       x += (dx / distance) * push;
       y -= (dy / distance) * push;
-      z -= 0.45;
+      z -= 0.12;
     }
     if (active) {
-      z = 1.2;
-      // Keep the enlarged card and its description inside the scene edges.
-      x = MathUtils.clamp(x, -viewport.width * 0.3, viewport.width * 0.3);
-      y = MathUtils.clamp(y, -viewport.height * 0.16, viewport.height * 0.17);
+      z = 0.35;
+      // Keep the enlarged card and its action label inside the scene edges.
+      x = MathUtils.clamp(x, -viewport.width * 0.42, viewport.width * 0.42);
+      y = MathUtils.clamp(y, -viewport.height * 0.35, viewport.height * 0.35);
     }
-    const width = Math.min(250, Math.max(165, size.width * 0.185));
+    const width = Math.max(90, size.width * anchor.width);
     const pixelScale = viewport.width / size.width;
-    const scale =
-      pixelScale *
-      (400 / DISTANCE_FACTOR) *
-      (width / CARD_WIDTH) *
-      (active ? 1.32 : hasActive ? 0.91 : 1);
-    const smoothing = placed.current
-      ? 1 - Math.exp(-delta * (active ? 5 : 1.45))
-      : 1;
+    const scale = pixelScale * (400 / DISTANCE_FACTOR) * (active ? 1.12 : 1);
+    const smoothing = placed.current ? 1 - Math.exp(-delta * 1.9) : 1;
     group.current.position.x = MathUtils.lerp(
       group.current.position.x,
       x,
@@ -94,24 +87,6 @@ function SpatialCard({
     group.current.scale.setScalar(
       MathUtils.lerp(group.current.scale.x, scale, smoothing),
     );
-    const rotationX = active ? 0 : Math.sin(t * 0.21 + phase) * 0.045;
-    const rotationY = active ? 0 : Math.cos(t * 0.18 + phase) * 0.065;
-    const rotationZ = active ? 0 : Math.sin(t * 0.15 + phase) * 0.024;
-    group.current.rotation.x = MathUtils.lerp(
-      group.current.rotation.x,
-      rotationX,
-      smoothing,
-    );
-    group.current.rotation.y = MathUtils.lerp(
-      group.current.rotation.y,
-      rotationY,
-      smoothing,
-    );
-    group.current.rotation.z = MathUtils.lerp(
-      group.current.rotation.z,
-      rotationZ,
-      smoothing,
-    );
     const unsettled =
       Math.abs(group.current.position.x - x) +
       Math.abs(group.current.position.y - y) +
@@ -128,7 +103,9 @@ function SpatialCard({
       const displayScale =
         (group.current.scale.x / (pixelScale * (400 / DISTANCE_FACTOR))) *
         depthScale;
-      element.style.transform = `translate3d(${screenX}px,${screenY}px,0) translate(-50%,-50%) perspective(1000px) rotateX(${group.current.rotation.x}rad) rotateY(${group.current.rotation.y}rad) rotateZ(${group.current.rotation.z}rad) scale(${displayScale})`;
+      element.style.width = `${width}px`;
+      element.style.setProperty("--card-ratio", String(anchor.ratio));
+      element.style.transform = `translate3d(${screenX}px,${screenY}px,0) translate(-50%,-50%) scale(${displayScale})`;
       element.style.zIndex = String(
         active ? 100 : Math.round(40 + group.current.position.z * 10),
       );

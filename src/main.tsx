@@ -164,29 +164,28 @@ function Footer() {
         </Email>
       </div>
       <div>
-        <span className="meta">Explore</span>
-        <Link className="footer-link" to="/work">
-          Selected work
-        </Link>
+        <span className="meta">Representation</span>
+        <span className="footer-link">Mssng Peces</span>
       </div>
       <div>
         <span className="meta">Elsewhere</span>
-        <a
-          className="footer-link"
-          href="https://www.linkedin.com/in/ashbaccusclark/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          LinkedIn
-        </a>
-        <a
-          className="footer-link"
-          href="https://www.instagram.com/ashbaccusclark/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Instagram
-        </a>
+        <span className="footer-socials">
+          <a
+            href="https://www.instagram.com/ashbaccusclark/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram
+          </a>
+          ,{" "}
+          <a
+            href="https://www.linkedin.com/in/ashbaccusclark/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn
+          </a>
+        </span>
       </div>
       <div className="footer-bottom">
         <Link to="/" aria-label="Back to home">
@@ -298,7 +297,7 @@ function Home({ ready }: { ready: boolean }) {
     <>
       <section className="home-hero">
         <h1>
-          <AbacusName play={ready} />
+          <AbacusName play={ready} words />
         </h1>
         <FilterButtons value={filter} onChange={setFilter} />
         <FloatingProjects filter={filter} onFilter={setFilter} ready={ready} />
@@ -396,11 +395,12 @@ function Beads({
             <div className="beads">
               {projects
                 .filter((p) => p.category === c.id)
-                .map((p) => (
+                .map((p, index) => (
                   <Link
                     key={p.slug}
                     to={`/work/${p.slug}`}
                     className={`bead ${c.id}`}
+                    style={{ "--bead-index": index } as React.CSSProperties}
                     aria-label={p.title}
                   >
                     <span className="bead-tooltip">{p.title}</span>
