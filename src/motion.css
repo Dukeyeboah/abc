@@ -962,3 +962,56 @@ html {
     animation: none;
   }
 }
+
+.draft-preview-bar {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  background: #263e2e;
+  color: white;
+  border-radius: 8px;
+  padding: 13px 18px;
+  box-shadow: 0 5px 30px #0003;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  font-size: 12px;
+  width: max-content;
+  max-width: 95vw;
+}
+.draft-preview-bar a {
+  color: white;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.managed-section {
+  margin-bottom: 60px;
+}
+.managed-body {
+  white-space: pre-wrap;
+  max-width: 750px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+.managed-section figure {
+  margin: 0;
+}
+.managed-section figcaption {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 15px;
+}
+@media (max-width: 640px) {
+  .draft-preview-bar {
+    font-size: 10px;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .draft-preview-bar > span {
+    width: 100%;
+    text-align: center;
+  }
+}

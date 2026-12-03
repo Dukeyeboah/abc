@@ -64,3 +64,56 @@ test("refreshes shuffle starting positions while preserving each card size", () 
     b.map((p) => p.phase),
   );
 });
+
+import { createSeed, validateDraft, safeLink } from "../src/admin/model.ts";
+import { applyDraft } from "../src/content.ts";
+test("seed draft is valid and edits are isolated from original content", () => {
+  const draft = createSeed();
+  assert.deepEqual(validateDraft(draft), []);
+  draft.projects[0].title = "Changed";
+  assert.notEqual(createSeed().projects[0].title, "Changed");
+});
+test("draft validation protects reserved routes, unique URLs and layout limits", () => {
+  const draft = createSeed();
+  draft.projects.push({ ...draft.projects[0], id: "extra" });
+  draft.pages.push({
+    id: "page",
+    title: "Admin",
+    slug: "admin",
+    intro: "",
+    visible: true,
+    sections: [],
+  });
+  const errors = validateDraft(draft).join(" ");
+  assert.match(errors, /nine hero/);
+  assert.match(errors, /three Highlights/);
+  assert.match(errors, /used twice/);
+  assert.match(errors, /reserved/);
+});
+test("links reject executable protocols, malformed hosts and disguised external paths", () => {
+  for (const bad of [
+    "javascript:alert(1)",
+    "//example.com",
+    "/\\example.com",
+    "https://",
+    "https://a b.com",
+    "https://user:pass@example.com",
+  ])
+    assert.equal(safeLink(bad), false, bad);
+  for (const good of ["/work/project", "https://example.com/talk?q=1", ""])
+    assert.equal(safeLink(good), true, good);
+  assert.equal(safeLink("/work", false), false);
+});
+test("draft adapter hides unpublished projects and retains speaking links and dates", () => {
+  const draft = createSeed();
+  draft.projects[0].visible = false;
+  draft.talks[0].date = "2027";
+  draft.talks[0].url = "https://example.com/talk";
+  draft.talks[1].visible = false;
+  applyDraft(draft);
+  assert.equal(projects.length, draft.projects.length - 1);
+  assert.ok(!filterProjects("all").some((p) => p.id === draft.projects[0].id));
+  assert.equal(talks.length, draft.talks.length - 1);
+  assert.match(talks[0][1], /2027/);
+  assert.equal(talks[0][2], "https://example.com/talk");
+});

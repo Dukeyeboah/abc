@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { CSSProperties, ErrorInfo, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { projects, talks } from "../content";
+import { projects, talks, draftContent } from "../content";
 import type { Category, Filter } from "../content";
 import { makeLayout } from "./scatter-layout";
 import { useMediaQuery } from "./motion";
@@ -25,7 +25,10 @@ export interface FloatingItem {
   action: string;
 }
 export const floatingItems: FloatingItem[] = [
-  ...projects.map((project) => ({
+  ...(draftContent
+    ? draftContent.projects.filter((p) => p.visible && p.hero).slice(0, 9)
+    : projects
+  ).map((project) => ({
     id: project.slug,
     title: project.title,
     category: project.category,

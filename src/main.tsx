@@ -12,6 +12,7 @@ import {
 } from "react-router-dom";
 import {
   biography,
+  draftContent,
   categories,
   contact,
   experience,
@@ -118,7 +119,8 @@ function Header() {
         <span>Ash Baccus-Clark</span>
       </Link>
       <span className="header-bio">
-        Molecular & cellular biologist, artist. Los Angeles + Berlin
+        {draftContent?.settings.headerBio ||
+          "Molecular & cellular biologist, artist. Los Angeles + Berlin"}
       </span>
       <button
         ref={toggle}
@@ -138,9 +140,35 @@ function Header() {
         className={`nav ${open ? "is-open" : ""}`}
         aria-label="Main navigation"
       >
-        <NavLink to="/work">Work</NavLink>
-        <NavLink to="/speaking">Speaking</NavLink>
-        <NavLink to="/about">About</NavLink>
+        {(
+          draftContent?.settings.navigation || [
+            { id: "work", label: "Work", href: "/work", visible: true },
+            {
+              id: "speaking",
+              label: "Speaking",
+              href: "/speaking",
+              visible: true,
+            },
+            { id: "about", label: "About", href: "/about", visible: true },
+          ]
+        )
+          .filter((n) => n.visible)
+          .map((n) =>
+            n.href.startsWith("/") ? (
+              <NavLink key={n.id} to={n.href}>
+                {n.label}
+              </NavLink>
+            ) : (
+              <a
+                key={n.id}
+                href={n.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {n.label}
+              </a>
+            ),
+          )}
         <div className="mobile-menu-footer">
           <Dots />
           <p>Art, biology, cognition.</p>
@@ -165,13 +193,18 @@ function Footer() {
       </div>
       <div>
         <span className="meta">Representation</span>
-        <span className="footer-link">Mssng Peces</span>
+        <span className="footer-link">
+          {draftContent?.settings.representation || "Mssng Peces"}
+        </span>
       </div>
       <div>
         <span className="meta">Elsewhere</span>
         <span className="footer-socials">
           <a
-            href="https://www.instagram.com/ashbaccusclark/"
+            href={
+              draftContent?.settings.instagram ||
+              "https://www.instagram.com/ashbaccusclark/"
+            }
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -179,7 +212,10 @@ function Footer() {
           </a>
           ,{" "}
           <a
-            href="https://www.linkedin.com/in/ashbaccusclark/"
+            href={
+              draftContent?.settings.linkedin ||
+              "https://www.linkedin.com/in/ashbaccusclark/"
+            }
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -256,9 +292,17 @@ function ProjectCard({ project }: { project: Project }) {
 function Listing({ rows }: { rows: string[][] }) {
   return (
     <ul className="listing">
-      {rows.map(([label, detail], index) => (
+      {rows.map(([label, detail, url], index) => (
         <li key={label} style={{ "--row-index": index } as React.CSSProperties}>
-          <span>{label}</span>
+          <span>
+            {url ? (
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {label} ↗
+              </a>
+            ) : (
+              label
+            )}
+          </span>
           <span>{detail}</span>
         </li>
       ))}
@@ -281,18 +325,27 @@ function SectionHead({
 }
 function Home({ ready }: { ready: boolean }) {
   const [filter, setFilter] = useFilter();
-  const selectedTalks = [
-    talks[2],
-    talks[0],
-    talks[26],
-    talks[1],
-    talks[12],
-    talks[4],
-    talks[6],
-    talks[23],
-    talks[13],
-    talks[8],
-  ];
+  const selectedTalks = draftContent
+    ? draftContent.talks
+        .filter((t) => t.visible && t.featured)
+        .slice(0, 10)
+        .map((t) => [
+          t.title,
+          [t.location, t.date].filter(Boolean).join(" · "),
+          t.url,
+        ])
+    : [
+        talks[2],
+        talks[0],
+        talks[26],
+        talks[1],
+        talks[12],
+        talks[4],
+        talks[6],
+        talks[23],
+        talks[13],
+        talks[8],
+      ];
   return (
     <>
       <section className="home-hero">
@@ -319,18 +372,17 @@ function Home({ ready }: { ready: boolean }) {
       </section>
       <section className="intro-grid">
         <h2>
-          Ash Baccus-Clark is a molecular and cellular biologist and
-          multidisciplinary artist.
+          {draftContent?.home.heading ||
+            "Ash Baccus-Clark is a molecular and cellular biologist and multidisciplinary artist."}
         </h2>
         <p>
-          Her work uses new media and story to explore deep learning, cognition,
-          memory, race, trauma and systems of belief. She trained at UC San
-          Francisco and wrote and produced NeuroSpeculative AfroFeminism at
-          Hyphen-Labs.
+          {draftContent?.home.intro ||
+            "Her work uses new media and story to explore deep learning, cognition, memory, race, trauma and systems of belief. She trained at UC San Francisco and wrote and produced NeuroSpeculative AfroFeminism at Hyphen-Labs."}
         </p>
         <div>
           <p>
-            Now consulting on VR production and developing a first feature film.
+            {draftContent?.home.note ||
+              "Now consulting on VR production and developing a first feature film."}
           </p>
           <Email />
         </div>
@@ -351,7 +403,7 @@ function Home({ ready }: { ready: boolean }) {
       <section className="home-about">
         <Media
           src={biography.portrait}
-          alt="Portrait of Ash Baccus-Clark"
+          alt={biography.portraitAlt ?? "Portrait of Ash Baccus-Clark"}
           className="portrait"
         />
         <div>
@@ -501,7 +553,14 @@ function ProjectPage() {
         </div>
       </div>
       <div className="project-gallery">
-        {[0, 1, 2].map((i) => (
+        {(project.gallery?.length
+          ? project.gallery
+          : [
+              { src: "", alt: "" },
+              { src: "", alt: "" },
+              { src: "", alt: "" },
+            ]
+        ).map((_, i) => (
           <Media
             key={i}
             src={project.gallery?.[i]?.src}
@@ -537,7 +596,7 @@ function About() {
         <div>
           <Media
             src={biography.portrait}
-            alt="Portrait of Ash Baccus-Clark"
+            alt={biography.portraitAlt ?? "Portrait of Ash Baccus-Clark"}
             className="portrait"
             eager
           />
@@ -593,8 +652,8 @@ function Speaking() {
       <section className="talks">
         <SectionHead title="All talks" extra={talks.length} />
         <div className="two-columns">
-          <Listing rows={talks.slice(0, 14)} />
-          <Listing rows={talks.slice(14)} />
+          <Listing rows={talks.slice(0, Math.ceil(talks.length / 2))} />
+          <Listing rows={talks.slice(Math.ceil(talks.length / 2))} />
         </div>
       </section>
     </>
@@ -626,6 +685,8 @@ function RouteEffects({
     const project = projects.find((p) => pathname === `/work/${p.slug}`);
     const title =
       project?.title ||
+      draftContent?.pages.find((p) => p.visible && pathname === `/${p.slug}`)
+        ?.title ||
       { "/work": "Work", "/about": "About", "/speaking": "Speaking" }[
         pathname
       ] ||
@@ -635,6 +696,49 @@ function RouteEffects({
       : "Ash Baccus-Clark — Art, biology, cognition";
   }, [pathname]);
   return null;
+}
+function ContentPage() {
+  const { pageSlug } = useParams();
+  const page = draftContent?.pages.find(
+    (p) => p.slug === pageSlug && p.visible,
+  );
+  if (!page) return <NotFound />;
+  return (
+    <article className="managed-page">
+      <div className="page-heading">
+        <h1>{page.title}</h1>
+        <p>{page.intro}</p>
+      </div>
+      {page.sections.map((s) => (
+        <section key={s.id} className="managed-section">
+          {s.title && <SectionHead title={s.title} />}{" "}
+          {s.type === "text" && <p className="managed-body">{s.text}</p>}{" "}
+          {s.type === "image" && (
+            <figure>
+              <Media src={s.image} alt={s.alt} />
+              {s.text && <figcaption>{s.text}</figcaption>}
+            </figure>
+          )}{" "}
+          {s.type === "gallery" && (
+            <div className="project-gallery">
+              {s.gallery.map((img, i) => (
+                <Media key={i} src={img.src} alt={img.alt} />
+              ))}
+            </div>
+          )}{" "}
+          {s.type === "projects" && (
+            <div className="project-grid">
+              {draftContent?.projects
+                .filter((p) => p.visible && s.projectIds.includes(p.id))
+                .map((p) => (
+                  <ProjectCard key={p.id} project={p} />
+                ))}
+            </div>
+          )}
+        </section>
+      ))}
+    </article>
+  );
 }
 function App() {
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -647,10 +751,24 @@ function App() {
   useEffect(() => {
     if (reduced) setIntro(false);
   }, [reduced]);
+  useEffect(() => {
+    if (draftContent) {
+      document
+        .querySelector('meta[name="description"]')
+        ?.setAttribute("content", draftContent.settings.description);
+    }
+  }, []);
   return (
     <BrowserRouter>
       <RouteEffects ready={!intro} reduced={reduced} />
       {intro && <OpeningIntro onComplete={finishIntro} />}
+      {draftContent && (
+        <div className="draft-preview-bar">
+          <span>Draft preview · only visible in this browser</span>
+          <a href="/admin">Back to dashboard</a>
+          <a href="/?preview=off">Exit preview</a>
+        </div>
+      )}
       <div className="app-content" inert={intro}>
         <a className="skip-link" href="#main">
           Skip to content
@@ -664,6 +782,7 @@ function App() {
               <Route path="/work/:slug" element={<ProjectPage />} />
               <Route path="/about" element={<About />} />
               <Route path="/speaking" element={<Speaking />} />
+              <Route path="/:pageSlug" element={<ContentPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
