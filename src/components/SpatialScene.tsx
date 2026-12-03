@@ -45,11 +45,11 @@ function SpatialCard({
     if (running && !active) elapsed.current += Math.min(delta, 0.05);
     const t = elapsed.current,
       phase = anchor.phase;
-    const driftX = Math.sin(t * 0.23 + phase) * 0.1;
-    const driftY = Math.cos(t * 0.31 + phase) * 0.075;
+    const driftX = Math.sin(t * 0.23 + phase) * 0.17;
+    const driftY = Math.cos(t * 0.31 + phase) * 0.13;
     let x = (anchor.x - 0.5) * viewport.width + driftX;
     let y = (0.5 - anchor.y) * viewport.height + driftY;
-    let z = anchor.z + Math.sin(t * 0.19 + phase) * 0.12;
+    let z = anchor.z + Math.sin(t * 0.19 + phase) * 0.4;
     if (hasActive && !active && activeAnchor) {
       const dx = anchor.x - activeAnchor.x,
         dy = anchor.y - activeAnchor.y;
@@ -57,17 +57,18 @@ function SpatialCard({
       const push = Math.max(0, 0.55 - distance) * 0.18;
       x += (dx / distance) * push;
       y -= (dy / distance) * push;
-      z -= 0.12;
+      z -= 0.3;
     }
+    x = MathUtils.clamp(x, -viewport.width * 0.41, viewport.width * 0.41);
     if (active) {
-      z = 0.35;
+      z = 1.4;
       // Keep the enlarged card and its action label inside the scene edges.
-      x = MathUtils.clamp(x, -viewport.width * 0.42, viewport.width * 0.42);
-      y = MathUtils.clamp(y, -viewport.height * 0.35, viewport.height * 0.35);
+      x = MathUtils.clamp(x, -viewport.width * 0.34, viewport.width * 0.34);
+      y = MathUtils.clamp(y, -viewport.height * 0.30, viewport.height * 0.30);
     }
     const width = Math.max(90, size.width * anchor.width);
     const pixelScale = viewport.width / size.width;
-    const scale = pixelScale * (400 / DISTANCE_FACTOR) * (active ? 1.12 : 1);
+    const scale = pixelScale * (400 / DISTANCE_FACTOR) * (active ? 1.24 : 1);
     const smoothing = placed.current ? 1 - Math.exp(-delta * 1.9) : 1;
     group.current.position.x = MathUtils.lerp(
       group.current.position.x,

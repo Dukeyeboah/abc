@@ -889,3 +889,21 @@ html {
     animation: none;
   }
 }
+
+/* Compact footer proportions from the preferred reference. */
+.footer {
+  padding-top: 18px;
+  padding-bottom: 24px;
+  row-gap: 24px;
+}
+.footer .meta {
+  margin-bottom: 5px;
+}
+.footer-bottom {
+  margin-top: 24px;
+}
+@media (min-width: 800px) {
+  .footer {
+    margin-inline: -2vw;
+  }
+}

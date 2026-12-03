@@ -48,12 +48,16 @@ test("randomized scenes retain every unique slot and finite depth", () => {
     );
   }
 });
-test("refreshes vary drift phases without changing the reference layout", () => {
+test("refreshes shuffle starting positions while preserving each card size", () => {
   const a = makeLayout(() => 0.1),
     b = makeLayout(() => 0.9);
+  assert.notDeepEqual(
+    a.map((p) => [p.x, p.y]),
+    b.map((p) => [p.x, p.y]),
+  );
   assert.deepEqual(
-    a.map((p) => [p.x, p.y, p.width]),
-    b.map((p) => [p.x, p.y, p.width]),
+    a.map((p) => [p.width, p.ratio]),
+    b.map((p) => [p.width, p.ratio]),
   );
   assert.notDeepEqual(
     a.map((p) => p.phase),
