@@ -543,8 +543,12 @@ function About() {
           />
         </div>
         <div>
-          <h1>
-            about abc
+          <h1 className="about-abacus" aria-label="about abc">
+            <span className="about-abacus-text" aria-hidden="true">
+              <span>about</span> <span>a</span>
+              <span>b</span>
+              <span>c</span>
+            </span>
             <Dots />
           </h1>
           <p className="lead">{biography.intro}</p>

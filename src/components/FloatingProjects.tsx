@@ -32,18 +32,14 @@ export const floatingItems: FloatingItem[] = [
     href: `/work/${project.slug}`,
     image: project.image,
     imageAlt: project.imageAlt,
-    action: ["zero-to-start", "hyphen-labs", "rlabs-residency"].includes(
-      project.slug,
-    )
-      ? "About"
-      : "Open project",
+    action: "Open project",
   })),
   {
     id: "speaking",
     title: `${talks.length} talks`,
     category: "cognition",
     href: "/speaking",
-    action: "Speaking",
+    action: "Open project",
   },
 ];
 

@@ -907,3 +907,54 @@ html {
     margin-inline: -2vw;
   }
 }
+
+.floating-details a {
+  font-size: 11px;
+}
+.about-abacus-text {
+  white-space: nowrap;
+}
+.about-abacus-text > span,
+.about-abacus .brand-dots i {
+  display: inline-block;
+  animation: about-bead-arrival 1.5s var(--motion-ease) both;
+}
+.about-abacus-text > span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.about-abacus-text > span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+.about-abacus-text > span:nth-child(4) {
+  animation-delay: 0.48s;
+}
+.about-abacus .brand-dots i:nth-child(1) {
+  animation-delay: 0.64s;
+}
+.about-abacus .brand-dots i:nth-child(2) {
+  animation-delay: 0.8s;
+}
+.about-abacus .brand-dots i:nth-child(3) {
+  animation-delay: 0.96s;
+}
+@keyframes about-bead-arrival {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@media (max-width: 640px) {
+  .floating-details a {
+    font-size: 10.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-abacus-text > span,
+  .about-abacus .brand-dots i {
+    animation: none;
+  }
+}
