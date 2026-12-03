@@ -908,8 +908,12 @@ html {
   }
 }
 
+.floating-details {
+  transform: translateY(-2px);
+}
 .floating-details a {
-  font-size: 11px;
+  font-size: 10.5px;
+  line-height: 1.35;
 }
 .about-abacus-text {
   white-space: nowrap;
@@ -949,7 +953,7 @@ html {
 }
 @media (max-width: 640px) {
   .floating-details a {
-    font-size: 10.5px;
+    font-size: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

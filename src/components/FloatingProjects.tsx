@@ -192,7 +192,8 @@ export default function FloatingProjects({
       return false;
     }
   });
-  const [paused, setPaused] = useState(false);
+  // Restore this state with the pause button below when needed.
+  // const [paused, setPaused] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [layout] = useState(makeLayout);
   const [visible, setVisible] = useState(true);
@@ -229,7 +230,7 @@ export default function FloatingProjects({
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
-  const running = ready && !paused && !reduced && visible && pageVisible;
+  const running = ready && !reduced && visible && pageVisible;
   const propsFor = (item: FloatingItem): CardProps => ({
     item,
     selected: active === item.id,
@@ -303,6 +304,7 @@ export default function FloatingProjects({
           Every cell is a project. Filter with the key or a colour tag. All
           projects shows everything.
         </p>
+        {/* Pause control temporarily hidden.
         {!reduced && (
           <button
             aria-pressed={paused}
@@ -311,6 +313,7 @@ export default function FloatingProjects({
             {paused ? "Resume motion" : "Pause motion"}
           </button>
         )}
+        */}
       </div>
       <span className="sr-only" role="status">
         {
